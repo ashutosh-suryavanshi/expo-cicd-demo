@@ -1,0 +1,79 @@
+# ============================================================
+#  PRODUCTION WORKFLOW
+# ============================================================
+#  Triggers on push to the `main` branch.
+#
+#  WHAT IT DOES (default):
+#    - Builds iOS (.ipa) signed for App Store distribution
+#    - Builds Android (.aab) signed for Play Console
+#
+#  WHAT IT DOES NOT DO (default):
+#    - Does NOT upload to App Store Connect
+#    - Does NOT upload to Play Console
+#    - Does NOT submit for review
+#
+#  >>> SUBMIT JOBS ARE COMMENTED OUT — FLIP ON WHEN READY <<<
+#
+#  TO ENABLE FULL RELEASE PIPELINE (build + upload + review):
+#    1. Configure ASC API key + Play service account in eas.json
+#    2. Uncomment both submit blocks below
+#    3. Commit and push to main
+#  Anything pushed to main will then go all the way to review.
+# ============================================================
+
+name: Production
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch: {}
+
+jobs:
+  build_ios_production:
+    name: Build iOS (Production)
+    type: build
+    params:
+      platform: ios
+      profile: production
+
+  build_android_production_aab:
+    name: Build Android AAB (Production)
+    type: build
+    params:
+      platform: android
+      profile: production
+    # Output: .aab artifact ready for Play Console upload.
+
+  # ----------------------------------------------------------
+  # DISABLED — UNCOMMENT TO SUBMIT iOS TO APP STORE REVIEW
+  # ----------------------------------------------------------
+  # Uploads the production .ipa to App Store Connect AND
+  # submits the build for Apple's App Store review.
+  # ----------------------------------------------------------
+  #
+  # submit_ios_production:
+  #   name: Submit iOS to App Store (Production + Review)
+  #   needs: [build_ios_production]
+  #   type: submit
+  #   params:
+  #     platform: ios
+  #     profile: production
+  #     build_id: ${{ needs.build_ios_production.outputs.build_id }}
+
+  # ----------------------------------------------------------
+  # DISABLED — UNCOMMENT TO SUBMIT ANDROID TO PLAY REVIEW
+  # ----------------------------------------------------------
+  # Uploads the production .aab to Play Console on the
+  # `production` track. With releaseStatus: "completed" in
+  # eas.json, Google will start rollout to real users.
+  # Switch to "draft" if you want a manual click-to-release.
+  # ----------------------------------------------------------
+  #
+  # submit_android_production:
+  #   name: Submit Android to Play Console (Production + Review)
+  #   needs: [build_android_production_aab]
+  #   type: submit
+  #   params:
+  #     platform: android
+  #     profile: production
+  #     build_id: ${{ needs.build_android_production_aab.outputs.build_id }}

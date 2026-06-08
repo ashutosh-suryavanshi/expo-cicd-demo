@@ -1,0 +1,58 @@
+# ============================================================
+#  STAGING WORKFLOW
+# ============================================================
+#  Triggers on push to the `staging` branch.
+#
+#  WHAT IT DOES (default):
+#    - Builds iOS (.ipa) for internal distribution
+#    - Builds Android APK (downloadable from EAS dashboard)
+#
+#  WHAT IT DOES NOT DO (default):
+#    - Does NOT upload anything to App Store Connect
+#    - Does NOT touch Play Console (staging is APK-only)
+#
+#  TO ENABLE iOS UPLOAD TO TESTFLIGHT:
+#    1. Fill in real credentials in eas.json -> submit.staging.ios
+#    2. Uncomment the `submit_ios_staging` block below
+#    3. Commit and push
+# ============================================================
+
+name: Staging
+
+on:
+  push:
+    branches: ['staging']
+  workflow_dispatch: {}
+
+jobs:
+  build_ios_staging:
+    name: Build iOS (Staging)
+    type: build
+    params:
+      platform: ios
+      profile: staging
+
+  build_android_staging_apk:
+    name: Build Android APK (Staging)
+    type: build
+    params:
+      platform: android
+      profile: staging
+    # Output: downloadable .apk on the EAS dashboard.
+    # Testers install it directly — no Play Console involved.
+
+  # ----------------------------------------------------------
+  # DISABLED — UNCOMMENT TO ENABLE iOS UPLOAD TO TESTFLIGHT
+  # ----------------------------------------------------------
+  # Uploads the staging .ipa to App Store Connect (TestFlight).
+  # Does NOT submit for App Store review — testers only.
+  # ----------------------------------------------------------
+  #
+  # submit_ios_staging:
+  #   name: Upload iOS to TestFlight (Staging)
+  #   needs: [build_ios_staging]
+  #   type: submit
+  #   params:
+  #     platform: ios
+  #     profile: staging
+  #     build_id: ${{ needs.build_ios_staging.outputs.build_id }}
